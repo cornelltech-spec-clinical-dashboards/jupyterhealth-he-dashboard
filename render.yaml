@@ -14,5 +14,5 @@ services:
         value: "1"
       - key: FLASK_SECRET_KEY
         generateValue: true
-      # Optional shared login (HTTP basic auth). Add DEMO_PASSWORD (and DEMO_USER, default "demo") in the
+      # Optional shared login page (docs/hosting.md). Add DEMO_PASSWORD (and DEMO_USER, default "demo") in the
       # Render dashboard → Environment rather than here, so the password never lands in the repo.

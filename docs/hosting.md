@@ -59,7 +59,7 @@ HE_DATA_SOURCE=synthetic python scripts/render_notebooks.py   # → rendered_not
 
 Measured without Docker (Apple silicon, Python 3.13, the pinned versions): rendering took 9 s and 7 s (1.9 MB and 1.2 MB of HTML). Render's build machine is slower per core but has far more CPU than the 0.1 CPU runtime. The gunicorn worker used 130–150 MB RSS after boot and at most about 165 MB after serving both notebook pages and every other page (serving a notebook page adds about 5 MB), well under the free plan's 512 MB.
 
-### Steps (a person does these; nothing here has been deployed)
+### Steps (a person does these)
 
 1. Publish the public repo first (see the checklist below) and deploy from **that** repo, not the private one.
 2. Sign in at render.com with GitHub, **New → Blueprint**, pick the public repo. Render reads `render.yaml` and proposes one web service.
@@ -129,7 +129,7 @@ After deploying, on the live URL:
 
 - [ ] Every page shows the "Public demo · synthetic data" pill in the nav, and hovering it explains that every patient is synthetic.
 - [ ] Patient IDs are all `DEMO-xx`; the Patients tab shows 24 patients.
-- [ ] Notebooks tab shows both notebooks; **Run on Binder** builds and opens the notebook (first build takes minutes), **Run in your browser** opens it in JupyterLite, and both run top to bottom on synthetic data.
+- [ ] Notebooks tab shows all three notebooks; **Run on Binder** builds and opens them (first build takes minutes), **Run in your browser** opens them in JupyterLite, and they run top to bottom on synthetic data.
 - [ ] **View (read-only)** shows each notebook inside the dashboard with the amber "Read-only. Run on synthetic data…" banner and its charts. If one says "Not available", look for `FAILED` in the build log.
 - [ ] Cohort → Export has "PDF report", "Download notebook (.ipynb)" and "Open in browser (JupyterLite)", and no "New notebook".
 - [ ] `curl -s -D- -o /dev/null -H 'Origin: https://dicristea.github.io' 'https://<url>/api/cohort/notebook.ipynb?group=decomp'` shows `Content-Disposition: attachment; filename="cohort-all-patients.ipynb"` and `Access-Control-Allow-Origin: https://dicristea.github.io`; with any other `Origin` there is no `Access-Control-Allow-Origin`.
@@ -167,7 +167,7 @@ rm /tmp/study.v3.csv.gz
 
 The last command prints the asset API URL (`https://api.github.com/repos/dicristea/jupyterhealth-he-dashboard-deid/releases/assets/<id>`): that is `HE_DATA_URL`. The release is private because the repo is. A release creates a git tag, but the file is not in the repository's history.
 
-Then make a token the service uses to download it: GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate: repository access *Only select repositories* → `jupyterhealth-he-dashboard-deid`; permissions **Contents: Read-only**, nothing else; expiry at the end of the semester. That is `HE_DATA_TOKEN`. The app sends it only to `api.github.com` (not to the storage host GitHub redirects to) and never logs it or the URL's query string.
+Then make a token the service uses to download it: GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate: repository access *Only select repositories* → `jupyterhealth-he-dashboard-deid`; permissions **Contents: Read-only**, nothing else; expiry at the end of the semester. That is `HE_DATA_TOKEN`. The app sends it only to `api.github.com` (not to the storage host GitHub redirects to) and never logs it or the URL's query string. **When it expires, the site stops at its next start** (every wake-up after 15 idle minutes is a start): the download fails and so does the deploy. Make a new token, paste it into Render → Environment → `HE_DATA_TOKEN`, and redeploy. If the repo moves to an organization, the token must be one whose resource owner is that organization, and `HE_DATA_URL` changes with the repo path.
 
 When the data changes (a new export from the study team, or a new cache version), make a new release, update `HE_DATA_URL` and redeploy. Delete old releases you no longer need.
 
@@ -199,7 +199,7 @@ The free plan has 512 MB of memory and sleeps after 15 idle minutes; each wake-u
 
 ### Notebooks on this site (JupyterLite)
 
-`Dockerfile.deid`'s first stage builds JupyterLite with `LITE_VARIANT=hosted-study scripts/build_jupyterlite.sh`: the two analysis notebooks (blank) and `data.py`, **no data at all** (not even synthetic), plus a `hosted_study.json` marker. The build refuses to finish if any `.csv`, `.csv.gz`, `.rds` or `.parquet` lands in it. The runtime image serves it from `lite_site/` at `/lite/` (about 19 MB of static files; the app's memory doesn't change). In the browser, `data.py` sees the marker and fetches `/api/study-data.csv.gz` (the downloaded cache, `Cache-Control: no-store`, logged-in visitors only) with the visitor's login cookie, then runs it through the same study loading, so `data.load()` and both notebooks report `data_source == "study"`. Details: [jupyterlite.md → Hosted study site](jupyterlite.md#hosted-study-site).
+`Dockerfile.deid`'s first stage builds JupyterLite with `LITE_VARIANT=hosted-study scripts/build_jupyterlite.sh`: the three data notebooks (blank: data overview, de-identified exploration, trajectories) and `data.py`, **no data at all** (not even synthetic), plus a `hosted_study.json` marker. The build refuses to finish if any `.csv`, `.csv.gz`, `.rds` or `.parquet` lands in it. The runtime image serves it from `lite_site/` at `/lite/` (about 19 MB of static files; the app's memory doesn't change). In the browser, `data.py` sees the marker and fetches `/api/study-data.csv.gz` (the downloaded cache, `Cache-Control: no-store`, logged-in visitors only) with the visitor's login cookie, then runs it through the same study loading, so `data.load()` and the notebooks report `data_source == "study"`. Details: [jupyterlite.md → Hosted study site](jupyterlite.md#hosted-study-site).
 
 What this means for the data: anyone with the password can now pull the whole de-identified file into their browser (they could already see every patient's page). Edits and outputs live in that browser's storage only. The notebooks' outputs describe participants, so the team shouldn't share them outside the study. The speech notebook isn't included: its audio library (Praat) has no browser build.
 
