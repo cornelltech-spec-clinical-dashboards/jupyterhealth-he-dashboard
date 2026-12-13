@@ -2,7 +2,7 @@
 
 [JupyterLite](https://jupyterlite.readthedocs.io) is JupyterLab running entirely in the visitor's browser. Python is [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly), so **code runs on the visitor's computer, never on a server of ours**. The site is static files on GitHub Pages:
 
-- Notebooks: `https://dicristea.github.io/jupyterhealth-he-dashboard/lab/index.html?path=notebooks/<name>.ipynb`, with `<name>` = `data_overview`, `synthetic_data_exploration` or `he_trajectories_phenotypes` (the speech starter is left out: Praat has no Pyodide build). The public demo's Notebooks tab links here (`JUPYTERLITE_URL` in `app.py` is the site root).
+- Notebooks: `https://cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard/lab/index.html?path=notebooks/<name>.ipynb`, with `<name>` = `data_overview`, `synthetic_data_exploration` or `he_trajectories_phenotypes` (the speech starter is left out: Praat has no Pyodide build). The public demo's Notebooks tab links here (`JUPYTERLITE_URL` in `app.py` is the site root).
 - Cohort export: `…/lab/index.html?fromURL=<notebook URL>&fromURLToFolder=notebooks` fetches a notebook from the demo and opens it in `notebooks/` (the [`jupyterlab-open-url-parameter`](https://github.com/jupyterlab-contrib/jupyterlab-open-url-parameter) extension, which JupyterLite doesn't ship on its own).
 
 Only synthetic data is in it. The file layout matches the repo, so the notebooks run unchanged:
@@ -44,12 +44,12 @@ The build uses whatever is in `notebooks/*.py` at that moment and never reads st
 
 ## Enable GitHub Pages (once, in the public repo)
 
-1. On github.com open `dicristea/jupyterhealth-he-dashboard` → **Settings** → **Pages**.
+1. On github.com open `cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard` → **Settings** → **Pages**.
 2. Under **Build and deployment → Source**, choose **GitHub Actions**.
 3. **Actions** tab → **JupyterLite** → **Run workflow** (or push to `main`). The build takes a few minutes. The URL appears on the `deploy` job and under Settings → Pages.
-4. Open `https://dicristea.github.io/jupyterhealth-he-dashboard/lab/index.html?path=notebooks/he_trajectories_phenotypes.ipynb` and **Run → Run All Cells**.
+4. Open `https://cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard/lab/index.html?path=notebooks/he_trajectories_phenotypes.ipynb` and **Run → Run All Cells**.
 
-The workflow's jobs have `if: github.repository == 'dicristea/jupyterhealth-he-dashboard'`, so in the private repo they're skipped.
+The workflow's jobs have `if: github.repository == 'cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard'`, so in the private repo they're skipped.
 
 ## Cost of the first visit
 
@@ -63,7 +63,7 @@ The workflow's jobs have `if: github.repository == 'dicristea/jupyterhealth-he-d
 - **Speed**: WebAssembly is slower than desktop Python, and there are no threads (scikit-learn runs single-threaded).
 - **No R, no study data**: `Rscript` and `.rds` reading don't exist here, so `HE_DATA_SOURCE=study` can't work. This is by design.
 - **Needs a normal browser tab**: private windows (Firefox especially) may block the service worker; the notebook then can't read `data.py` or the CSV. JupyterLite logs "Pyodide contents will NOT be synced" in the console when that happens.
-- **Edits are per browser**: a visitor who changed a notebook keeps seeing their copy after we redeploy. To get the published version back, clear the site's data in the browser settings for `dicristea.github.io`.
+- **Edits are per browser**: a visitor who changed a notebook keeps seeing their copy after we redeploy. To get the published version back, clear the site's data in the browser settings for `cornelltech-spec-clinical-dashboards.github.io`.
 - **Internet access** to `cdn.jsdelivr.net` and `pypi.org` is needed while the kernel starts.
 
 ## How it was verified
@@ -79,7 +79,7 @@ The password-protected study site (`HE_HOSTED_STUDY=1`, [hosting.md](hosting.md#
 | Build | `scripts/build_jupyterlite.sh` (`LITE_VARIANT=public`, the default) | `LITE_VARIANT=hosted-study`, in `Dockerfile.deid`'s builder stage |
 | Data in the build | synthetic cohort (`synthetic_data/synthetic_he.csv.gz`) | **none**; a `hosted_study.json` marker instead, and the build fails if a data file is found |
 | Where the notebooks get data | the synthetic file | `GET /api/study-data.csv.gz` on the same site, with the login cookie |
-| Served from | `dicristea.github.io/jupyterhealth-he-dashboard/` | `/lite/` of the study site (Flask, `HE_LITE_DIR`, default `lite_site/`) |
+| Served from | `cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard/` | `/lite/` of the study site (Flask, `HE_LITE_DIR`, default `lite_site/`) |
 | Cohort export `?fromURL=` | cross-origin, CORS allowlist | same origin, no CORS |
 
 How the data gets in: `data.in_hosted_lite()` is true only under Pyodide (`sys.platform == "emscripten"`) with the marker next to `data.py`. Then `data.load()` and `data.lite_study_table()` fetch the cache with a synchronous request from the kernel's web worker (binary `arraybuffer`, with a text fallback) and read it like the local study cache. The notebooks check the same two things to pick `DATA_SOURCE = "study"`, so desktop Jupyter, Binder and the public Lite behave exactly as before. If the visitor isn't logged in (for example the session expired), the request gets 401 and the cell says to log in again.

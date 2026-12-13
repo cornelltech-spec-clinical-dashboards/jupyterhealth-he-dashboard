@@ -130,10 +130,10 @@ def test_notebook_lite_url_and_cors(public_demo):
     client = app.test_client()
     token = base64.urlsafe_b64encode(b"ctp=Child+B&group=decomp").decode().rstrip("=")
     url = f"/api/cohort/notebook/{token}/cohort-child-b.ipynb"
-    ok = client.get(url, headers={"Origin": "https://dicristea.github.io"})
-    assert ok.status_code == 200 and ok.headers["Access-Control-Allow-Origin"] == "https://dicristea.github.io"
+    ok = client.get(url, headers={"Origin": "https://cornelltech-spec-clinical-dashboards.github.io"})
+    assert ok.status_code == 200 and ok.headers["Access-Control-Allow-Origin"] == "https://cornelltech-spec-clinical-dashboards.github.io"
     assert "Origin" in ok.headers["Vary"] and "{'ctp': 'Child B'}" in ok.data.decode()
-    for origin in ["https://evil.example", "https://dicristea.github.io.evil.example", "null"]:
+    for origin in ["https://evil.example", "https://cornelltech-spec-clinical-dashboards.github.io.evil.example", "null"]:
         assert "Access-Control-Allow-Origin" not in client.get(url, headers={"Origin": origin}).headers
     public_demo.setattr(app_module, "NOTEBOOK_CORS_ORIGINS", {"https://lite.example.org"})
     assert client.get(url, headers={"Origin": "https://lite.example.org"}).headers["Access-Control-Allow-Origin"] == "https://lite.example.org"
@@ -481,12 +481,12 @@ def test_public_demo_simulated_launch_and_shared_log(public_demo):
 def test_public_demo_notebooks_tab_links_to_viewer_jupyterlite_and_binder(public_demo):
     nbs = app.test_client().get("/notebooks").data.decode()
     assert "Nothing runs on this server" in nbs and "not clinical findings" in nbs
-    assert "https://github.com/dicristea/jupyterhealth-he-dashboard/blob/main/docs/synthetic-data.md" in nbs
+    assert "https://github.com/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard/blob/main/docs/synthetic-data.md" in nbs
     for name in ["synthetic_data_exploration", "he_trajectories_phenotypes"]:
         assert f'href="/notebooks/view/{name}"' in nbs
-        assert (f'href="https://dicristea.github.io/jupyterhealth-he-dashboard/lab/index.html'
+        assert (f'href="https://cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard/lab/index.html'
                 f'?path=notebooks/{name}.ipynb"') in nbs
-        assert (f'href="https://mybinder.org/v2/gh/dicristea/jupyterhealth-he-dashboard/main'
+        assert (f'href="https://mybinder.org/v2/gh/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard/main'
                 f'?urlpath=lab/tree/notebooks/{name}.ipynb"') in nbs
     assert nbs.index("View (read-only)") < nbs.index("Run in your browser") < nbs.index("Run on Binder")
     assert "localhost" not in nbs and "127.0.0.1" not in nbs and "Open in JupyterLab" not in nbs
@@ -501,7 +501,7 @@ def test_public_demo_notebook_links_follow_env(public_demo):
     assert "https://mybinder.org/v2/gh/someone/fork/demo-day?urlpath=lab/tree/notebooks/he_trajectories_phenotypes.ipynb" in nbs
     assert "https://example.org/lite/lab/index.html?path=notebooks/he_trajectories_phenotypes.ipynb" in nbs
     assert "https://github.com/someone/fork/blob/demo-day/docs/synthetic-data.md" in nbs
-    assert "dicristea" not in nbs
+    assert "cornelltech-spec-clinical-dashboards" not in nbs
 
 
 def test_notebook_lists_match_the_notebook_sources():

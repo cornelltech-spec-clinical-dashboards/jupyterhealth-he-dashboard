@@ -130,9 +130,9 @@ Every environment variable the code reads:
 | `JUPYTER_BASE_URL` | `app.py` | `http://localhost:8888` | JupyterLab URL for notebook links; started there automatically when it is on this computer |
 | `JUPYTER_ROOT` | `app.py` | the repo folder | Folder JupyterLab was started from (links are relative to it) |
 | `NOTEBOOK_DIRS` | `app.py` | `./notebooks` | Folders (separated by `:`, `;` on Windows) listed in the Notebooks tab; exports go to the first |
-| `NOTEBOOK_REPO`, `NOTEBOOK_REF` | `app.py` | `dicristea/jupyterhealth-he-dashboard`, `main` | GitHub repo and branch the demo Notebooks tab and Cohort export link to on Binder (and for docs links) |
-| `JUPYTERLITE_URL` | `app.py` | `https://dicristea.github.io/jupyterhealth-he-dashboard` | JupyterLite site the demo Notebooks tab and Cohort export (`?fromURL=`) link to |
-| `NOTEBOOK_CORS_ORIGINS` | `app.py` | `https://dicristea.github.io` | Comma-separated origins allowed to fetch exported notebooks cross-origin (JupyterLite) |
+| `NOTEBOOK_REPO`, `NOTEBOOK_REF` | `app.py` | `cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard`, `main` | GitHub repo and branch the demo Notebooks tab and Cohort export link to on Binder (and for docs links) |
+| `JUPYTERLITE_URL` | `app.py` | `https://cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard` | JupyterLite site the demo Notebooks tab and Cohort export (`?fromURL=`) link to |
+| `NOTEBOOK_CORS_ORIGINS` | `app.py` | `https://cornelltech-spec-clinical-dashboards.github.io` | Comma-separated origins allowed to fetch exported notebooks cross-origin (JupyterLite) |
 | `SMART_CLIENT_ID` | `app.py` | unset | Client ID from the EHR's app registration |
 | `SMART_CLIENT_SECRET` | `app.py` | unset | Client secret (optional: PKCE is always used) |
 | `SMART_REDIRECT_URI` | `app.py` | `<this app>/ehr/callback` | Must exactly match the registered redirect URI |

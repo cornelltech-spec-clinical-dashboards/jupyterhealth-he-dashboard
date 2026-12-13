@@ -88,14 +88,14 @@ Off by default. To keep the demo to people you send the password to, set environ
 
 **Cohort → Export → Download notebook** returns the cohort notebook built in memory (`application/x-ipynb+json`, `Content-Disposition: attachment; filename=cohort-<filters>.ipynb`); demo mode never writes it to disk. Like the local export it stores the Patients-tab filters (as a Python dict literal built with `repr`, so a typed filter value can't become code), not patient IDs, and its first cell finds `data.py` one folder up (`notebooks/`) or next to it. It runs unchanged in a clone of the repo, in Binder and in JupyterLite: `data.load()` finds no study file there and builds the same 24 synthetic patients the demo shows. To open the download, upload it into the `notebooks/` folder of JupyterLite or Binder (the Export menu links both).
 
-**Open in browser (JupyterLite)** opens `<JUPYTERLITE_URL>/lab/index.html?fromURL=<notebook URL>&fromURLToFolder=notebooks`. JupyterLite names the fetched file after the URL's last path segment, query string included, so this URL carries the filters base64url-encoded in the path: `/api/cohort/notebook/<token>/cohort-<filters>.ipynb`. The browser fetches it cross-origin, so both notebook routes send `Access-Control-Allow-Origin` only to origins in `NOTEBOOK_CORS_ORIGINS` (comma-separated, default `https://dicristea.github.io`). Requests with more than 2,000 bytes of filters get 414.
+**Open in browser (JupyterLite)** opens `<JUPYTERLITE_URL>/lab/index.html?fromURL=<notebook URL>&fromURLToFolder=notebooks`. JupyterLite names the fetched file after the URL's last path segment, query string included, so this URL carries the filters base64url-encoded in the path: `/api/cohort/notebook/<token>/cohort-<filters>.ipynb`. The browser fetches it cross-origin, so both notebook routes send `Access-Control-Allow-Origin` only to origins in `NOTEBOOK_CORS_ORIGINS` (comma-separated, default `https://cornelltech-spec-clinical-dashboards.github.io`). Requests with more than 2,000 bytes of filters get 414.
 
 Verify after GitHub Pages is live (not testable offline): the link opens the notebook in `notebooks/` in JupyterLite (the Lite build includes `jupyterlab-open-url-parameter`, which provides `fromURL` and `fromURLToFolder`; tested against a local build, [jupyterlite.md](jupyterlite.md)) and the first cell prints `24 patients (data: synthetic)`. With `DEMO_PASSWORD` set the cross-origin fetch has no credentials and fails, so use the download there. If the link misbehaves, the download is the primary path and keeps working.
 
 | Variable | Default | |
 |---|---|---|
 | `JUPYTERLITE_URL`, `NOTEBOOK_REPO`, `NOTEBOOK_REF` | as for the Notebooks tab | JupyterLite site and Binder repo the Export menu links to |
-| `NOTEBOOK_CORS_ORIGINS` | `https://dicristea.github.io` | Origins allowed to fetch exported notebooks |
+| `NOTEBOOK_CORS_ORIGINS` | `https://cornelltech-spec-clinical-dashboards.github.io` | Origins allowed to fetch exported notebooks |
 
 ## What is and isn't exposed
 
@@ -132,7 +132,7 @@ After deploying, on the live URL:
 - [ ] Notebooks tab shows all three notebooks; **Run on Binder** builds and opens them (first build takes minutes), **Run in your browser** opens them in JupyterLite, and they run top to bottom on synthetic data.
 - [ ] **View (read-only)** shows each notebook inside the dashboard with the amber "Read-only. Run on synthetic data…" banner and its charts. If one says "Not available", look for `FAILED` in the build log.
 - [ ] Cohort → Export has "PDF report", "Download notebook (.ipynb)" and "Open in browser (JupyterLite)", and no "New notebook".
-- [ ] `curl -s -D- -o /dev/null -H 'Origin: https://dicristea.github.io' 'https://<url>/api/cohort/notebook.ipynb?group=decomp'` shows `Content-Disposition: attachment; filename="cohort-all-patients.ipynb"` and `Access-Control-Allow-Origin: https://dicristea.github.io`; with any other `Origin` there is no `Access-Control-Allow-Origin`.
+- [ ] `curl -s -D- -o /dev/null -H 'Origin: https://cornelltech-spec-clinical-dashboards.github.io' 'https://<url>/api/cohort/notebook.ipynb?group=decomp'` shows `Content-Disposition: attachment; filename="cohort-all-patients.ipynb"` and `Access-Control-Allow-Origin: https://cornelltech-spec-clinical-dashboards.github.io`; with any other `Origin` there is no `Access-Control-Allow-Origin`.
 - [ ] `https://<url>/ehr/launch?iss=https://example.com` returns 404.
 - [ ] `curl -sI https://<url>/ | grep -i x-robots-tag` shows `noindex, nofollow`.
 
@@ -150,7 +150,7 @@ How it differs from the demo:
 | Notebooks tab | read-only pages, JupyterLite, Binder (all synthetic) | **this site's own JupyterLite** at `/lite/` (behind the login) on the study data, plus a blank download of each notebook; Cohort → Export → Open in browser uses the same Lite. No Binder (a public cloud) and no read-only pre-run pages (there is no data at build time, and running notebooks at start-up is too heavy for 512 MB) |
 | Local-only features (JupyterLab export, real EHR launch, `HE_MRN_MAP`) | off | off |
 | Search engines | `X-Robots-Tag: noindex, nofollow`, `/robots.txt` disallows all | same |
-| Built from | public repo | **private repo** `dicristea/jupyterhealth-he-dashboard-deid` |
+| Built from | public repo | **private repo** `cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard-deid` |
 
 ### 1. Put the data where the service can fetch it
 
@@ -159,21 +159,21 @@ The app reads the converted cache (`<stem>.v3.csv`, made by `data._read_rds` the
 ```bash
 # from the folder that holds exploration_outputs/ (outside any repo)
 gzip -c "exploration_outputs/_cache/<stem>.v3.csv" > /tmp/study.v3.csv.gz
-gh release create data-2026-11-17 /tmp/study.v3.csv.gz --repo dicristea/jupyterhealth-he-dashboard-deid \
+gh release create data-2026-11-17 /tmp/study.v3.csv.gz --repo cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard-deid \
   --title "Study data (de-identified, Nov 17 2026)" --notes "Release asset only. Never commit data."
-gh api repos/dicristea/jupyterhealth-he-dashboard-deid/releases/tags/data-2026-11-17 --jq '.assets[0].url'
+gh api repos/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard-deid/releases/tags/data-2026-11-17 --jq '.assets[0].url'
 rm /tmp/study.v3.csv.gz
 ```
 
-The last command prints the asset API URL (`https://api.github.com/repos/dicristea/jupyterhealth-he-dashboard-deid/releases/assets/<id>`): that is `HE_DATA_URL`. The release is private because the repo is. A release creates a git tag, but the file is not in the repository's history.
+The last command prints the asset API URL (`https://api.github.com/repos/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard-deid/releases/assets/<id>`): that is `HE_DATA_URL`. The release is private because the repo is. A release creates a git tag, but the file is not in the repository's history.
 
-Then make a token the service uses to download it: GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate: repository access *Only select repositories* → `jupyterhealth-he-dashboard-deid`; permissions **Contents: Read-only**, nothing else; expiry at the end of the semester. That is `HE_DATA_TOKEN`. The app sends it only to `api.github.com` (not to the storage host GitHub redirects to) and never logs it or the URL's query string. **When it expires, the site stops at its next start** (every wake-up after 15 idle minutes is a start): the download fails and so does the deploy. Make a new token, paste it into Render → Environment → `HE_DATA_TOKEN`, and redeploy. If the repo moves to an organization, the token must be one whose resource owner is that organization, and `HE_DATA_URL` changes with the repo path.
+Then make a token the service uses to download it: GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate: **Resource owner `cornelltech-spec-clinical-dashboards`** (the organization, not your account; an org owner may need to approve it under the org's Settings → Personal access tokens → Pending requests); repository access *Only select repositories* → `jupyterhealth-he-dashboard-deid`; permissions **Contents: Read-only**, nothing else; expiry at the end of the semester. That is `HE_DATA_TOKEN`. The app sends it only to `api.github.com` (not to the storage host GitHub redirects to) and never logs it or the URL's query string. **When it expires, the site stops at its next start** (every wake-up after 15 idle minutes is a start): the download fails and so does the deploy. Make a new token, paste it into Render → Environment → `HE_DATA_TOKEN`, and redeploy. If the repo moves to another owner, make a new token owned by it and set `HE_DATA_URL` to the new repo path: the app sends the token only to the exact URL, so it is lost on GitHub's redirect from an old path.
 
 When the data changes (a new export from the study team, or a new cache version), make a new release, update `HE_DATA_URL` and redeploy. Delete old releases you no longer need.
 
 ### 2. Create the Render service
 
-1. Render dashboard → **New** → **Web Service** → connect the GitHub repo **`dicristea/jupyterhealth-he-dashboard-deid`** (if it isn't listed, Render → Account settings → GitHub → configure the Render app to include it).
+1. Render dashboard → **New** → **Web Service** → connect the GitHub repo **`cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard-deid`** (if it isn't listed, Render → Account settings → Git providers → GitHub → configure the Render app, install it on the `cornelltech-spec-clinical-dashboards` organization and give it the repo).
 2. Name e.g. `he-dashboard-deid`; **Language: Docker**; branch `main`; region Oregon; **Instance type: Free**.
 3. Advanced → **Dockerfile path: `./Dockerfile.deid`**; **Health check path: `/healthz`**; **Auto-Deploy: Off**.
 4. Environment variables:

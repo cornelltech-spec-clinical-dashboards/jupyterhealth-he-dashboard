@@ -42,9 +42,9 @@ JUPYTER_ROOT = Path(os.environ.get("JUPYTER_ROOT", HERE)).expanduser().resolve()
 NOTEBOOK_DIRS = [Path(p).expanduser().resolve() for p in
                  os.environ.get("NOTEBOOK_DIRS", str(HERE / "notebooks")).split(os.pathsep) if p]
 # Public demo Notebooks tab: links to the public repo's notebooks on Binder and JupyterLite (docs/hosting.md).
-NOTEBOOK_REPO = os.environ.get("NOTEBOOK_REPO", "dicristea/jupyterhealth-he-dashboard")
+NOTEBOOK_REPO = os.environ.get("NOTEBOOK_REPO", "cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard")
 NOTEBOOK_REF = os.environ.get("NOTEBOOK_REF", "main")
-JUPYTERLITE_URL = os.environ.get("JUPYTERLITE_URL", "https://dicristea.github.io/jupyterhealth-he-dashboard").rstrip("/")
+JUPYTERLITE_URL = os.environ.get("JUPYTERLITE_URL", "https://cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard").rstrip("/")
 # The data notebooks. The public demo lists the synthetic exploration; the study site and local copy list the
 # de-identified one (notebooks/deid_data_exploration.py is export-ignore in .gitattributes, so it never reaches the
 # public repo). Both explorations are built from one outline and differ only in data and wording.
@@ -384,7 +384,7 @@ def _lite_url() -> str:
 EXPORT_BINDER_URL = (f"https://mybinder.org/v2/gh/{NOTEBOOK_REPO}/{urllib.parse.quote(NOTEBOOK_REF, safe='')}"
                      "?urlpath=lab/tree/notebooks")
 NOTEBOOK_CORS_ORIGINS = {o.strip().rstrip("/") for o in
-                         os.environ.get("NOTEBOOK_CORS_ORIGINS", "https://dicristea.github.io").split(",") if o.strip()}
+                         os.environ.get("NOTEBOOK_CORS_ORIGINS", "https://cornelltech-spec-clinical-dashboards.github.io").split(",") if o.strip()}
 MAX_EXPORT_QUERY = 2000  # filters only: anything longer isn't a cohort selection
 
 

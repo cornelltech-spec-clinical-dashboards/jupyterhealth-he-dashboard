@@ -1,6 +1,6 @@
 # HE Clinician Dashboard
 
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/dicristea/jupyterhealth-he-dashboard/main?urlpath=lab/tree/notebooks) · License: [BSD-3-Clause](LICENSE)
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard/main?urlpath=lab/tree/notebooks) · License: [BSD-3-Clause](LICENSE)
 
 A clinician-facing dashboard for a hepatic encephalopathy (HE) study in which patients with cirrhosis wear an Oura ring. Built at Cornell Tech with [JupyterHealth](https://jupyterhealth.org).
 
@@ -12,9 +12,9 @@ A clinician-facing dashboard for a hepatic encephalopathy (HE) study in which pa
 |---|---|
 | Live demo | <https://he-dashboard-synthetic-demo.onrender.com>. Free host: the first visit after a quiet period takes about a minute. |
 | Read-only notebooks | [data overview](https://he-dashboard-synthetic-demo.onrender.com/notebooks/view/data_overview) · [exploration](https://he-dashboard-synthetic-demo.onrender.com/notebooks/view/synthetic_data_exploration) · [trajectories & phenotypes](https://he-dashboard-synthetic-demo.onrender.com/notebooks/view/he_trajectories_phenotypes) |
-| JupyterLite (runs in your browser) | [open](https://dicristea.github.io/jupyterhealth-he-dashboard/lab/index.html?path=notebooks/data_overview.ipynb) · source: [`lite/`](lite/), [workflow](.github/workflows/jupyterlite.yml), [docs](docs/jupyterlite.md) |
-| Binder | [open JupyterLab](https://mybinder.org/v2/gh/dicristea/jupyterhealth-he-dashboard/main?urlpath=lab/tree/notebooks) |
-| Earlier versions | Spring 2026 research workbench: [live](https://jupyterhealth-clinical-workbench.onrender.com), [code](https://github.com/dicristea/jupyterhealth-he-workbench-v1) (ML lab, SHAP, AI assistant). First version by Albina Krasykova: [live](https://oura-clinical-dashboard.onrender.com), [code](https://github.com/AlbinaKrasykova/oura-clinical-dashboard) |
+| JupyterLite (runs in your browser) | [open](https://cornelltech-spec-clinical-dashboards.github.io/jupyterhealth-he-dashboard/lab/index.html?path=notebooks/data_overview.ipynb) · source: [`lite/`](lite/), [workflow](.github/workflows/jupyterlite.yml), [docs](docs/jupyterlite.md) |
+| Binder | [open JupyterLab](https://mybinder.org/v2/gh/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard/main?urlpath=lab/tree/notebooks) |
+| Earlier versions | Spring 2026 research workbench: [live](https://jupyterhealth-clinical-workbench.onrender.com), [code](https://github.com/cornelltech-spec-clinical-dashboards/jupyterhealth-he-workbench-v1) (ML lab, SHAP, AI assistant). First version by Albina Krasykova: [live](https://oura-clinical-dashboard.onrender.com), [code](https://github.com/AlbinaKrasykova/oura-clinical-dashboard) |
 
 ## What it does
 
@@ -34,7 +34,7 @@ A separate, password-protected deployment shows the de-identified study data to 
 Needs Python 3 (tested with 3.13). No study data or R needed.
 
 ```bash
-git clone https://github.com/dicristea/jupyterhealth-he-dashboard.git && cd jupyterhealth-he-dashboard
+git clone https://github.com/cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard.git && cd jupyterhealth-he-dashboard
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/generate_synthetic_data.py      # --participants 40 --seed 3 for another cohort
