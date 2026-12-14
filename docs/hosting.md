@@ -35,7 +35,7 @@ Files:
 
 - `Dockerfile`: two stages (next section). The runtime stage is `python:3.13-slim` with only the web app's packages (pinned) plus gunicorn, copies `app.py`, `data.py`, `templates/`, `static/` and the rendered notebook pages and nothing else, runs as a non-root user, one gunicorn worker with a 120 s timeout (booting on the free plan's 0.1 CPU can take longer than gunicorn's default 30 s).
 - `.dockerignore`: excludes everything except those paths plus what the builder stage needs (`requirements-notebooks.txt`, `scripts/generate_synthetic_data.py`, `scripts/render_notebooks.py`, `notebooks/*.py`), so nothing else is even sent to the builder.
-- `render.yaml`: one free web service in Oregon, health check on `/healthz` (answers without loading data), `HE_PUBLIC_DEMO=1`, a generated `FLASK_SECRET_KEY`, auto-deploy off (`autoDeployTrigger: "off"`).
+- `render.yaml`: one free web service in Oregon, health check on `/healthz` (answers without loading data), `HE_PUBLIC_DEMO=1`, a generated `FLASK_SECRET_KEY`, auto-deploy on every commit to `main` (`autoDeployTrigger: "commit"`).
 - Click-by-click first deploy, troubleshooting and a message for testers: [render-quickstart.md](render-quickstart.md).
 
 ### Build stages: what runs where
@@ -64,7 +64,7 @@ Measured without Docker (Apple silicon, Python 3.13, the pinned versions): rende
 1. Publish the public repo first (see the checklist below) and deploy from **that** repo, not the private one.
 2. Sign in at render.com with GitHub, **New → Blueprint**, pick the public repo. Render reads `render.yaml` and proposes one web service.
 3. Apply. The first build takes a few minutes. Open the `onrender.com` URL and check the checklist's last section.
-4. Later updates: auto-deploy is off, so press **Manual Deploy** after reviewing what changed.
+4. Later updates: auto-deploy is **On Commit**, so every push to `main` redeploys (Manual Deploy still works). "After CI checks pass" would wait for GitHub checks, but the only check is the JupyterLite build, so it would only delay deploys. Render's free plan has no team members: to give another team access, the owner deploys for them or they create their own service from these steps.
 
 To try the image locally (needs Docker):
 
@@ -175,7 +175,7 @@ When the data changes (a new export from the study team, or a new cache version)
 
 1. Render dashboard → **New** → **Web Service** → connect the GitHub repo **`cornelltech-spec-clinical-dashboards/jupyterhealth-he-dashboard-deid`** (if it isn't listed, Render → Account settings → Git providers → GitHub → configure the Render app, install it on the `cornelltech-spec-clinical-dashboards` organization and give it the repo).
 2. Name e.g. `he-dashboard-deid`; **Language: Docker**; branch `main`; region Oregon; **Instance type: Free**.
-3. Advanced → **Dockerfile path: `./Dockerfile.deid`**; **Health check path: `/healthz`**; **Auto-Deploy: Off**.
+3. Advanced → **Dockerfile path: `./Dockerfile.deid`**; **Health check path: `/healthz`**; **Auto-Deploy: On Commit**.
 4. Environment variables:
 
    | Key | Value |

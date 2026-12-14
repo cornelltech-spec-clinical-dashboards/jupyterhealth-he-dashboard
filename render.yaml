@@ -8,7 +8,7 @@ services:
     region: oregon  # the default; can't be changed after the service is created
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz  # answers without loading data or templates
-    autoDeployTrigger: "off"  # deploy by hand (Manual Deploy) after reviewing changes; replaces the deprecated autoDeploy
+    autoDeployTrigger: "commit"  # deploy every push to main; "checksPass" would wait for GitHub checks (only the JupyterLite build exists)
     envVars:
       - key: HE_PUBLIC_DEMO
         value: "1"

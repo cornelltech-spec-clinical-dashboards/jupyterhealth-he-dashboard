@@ -57,7 +57,7 @@ jupytext --to ipynb notebooks/*.py && HE_DATA_SOURCE=synthetic jupyter lab
 
 [reference.md](docs/reference.md) covers architecture, routes, how each measure is computed and every environment variable. [synthetic-data.md](docs/synthetic-data.md) covers the generator. [hosting.md](docs/hosting.md) covers the demo and study sites, the data release and token, and deploy checklists. [render-quickstart.md](docs/render-quickstart.md) is a click-by-click deploy. [jupyterlite.md](docs/jupyterlite.md) and [medplum.md](docs/medplum.md) cover JupyterLite and Medplum.
 
-**Deploys:** both Render sites have auto-deploy off, so press **Manual Deploy** after pushing. JupyterLite rebuilds on every push to `main`.
+**Deploys:** both Render sites redeploy on every push to `main` (auto-deploy On Commit). JupyterLite rebuilds on every push to `main`.
 
 ## Tests
 
